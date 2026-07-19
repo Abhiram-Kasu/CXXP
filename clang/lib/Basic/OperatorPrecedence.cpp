@@ -67,6 +67,7 @@ prec::Level getBinOpPrecedence(tok::TokenKind Kind, bool GreaterThanIsOperator,
   case tok::greaterequal:         return prec::Relational;
   case tok::spaceship:            return prec::Spaceship;
   case tok::lessless:             return prec::Shift;
+  case tok::range:
   case tok::plus:
   case tok::minus:                return prec::Additive;
   case tok::percent:

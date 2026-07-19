@@ -2109,6 +2109,11 @@ bool Lexer::LexNumericConstant(Token &Result, const char *CurPtr) {
   while (isPreprocessingNumberBody(C)) {
     CurPtr = ConsumeChar(CurPtr, Size, Result);
     PrevCh = C;
+    if (C == '.' && *CurPtr == '.') {
+      CurPtr -= Size;
+      break;
+    }
+
     if (LangOpts.HLSL && C == '.' && (*CurPtr == 'x' || *CurPtr == 'r')) {
       CurPtr -= Size;
       break;
@@ -4166,6 +4171,9 @@ LexStart:
       Kind = tok::ellipsis;
       CurPtr = ConsumeChar(ConsumeChar(CurPtr, SizeTmp, Result),
                            SizeTmp2, Result);
+    } else if (Char == '.') {
+      Kind = tok::range;
+      CurPtr = ConsumeChar(CurPtr, SizeTmp, Result);
     } else {
       Kind = tok::period;
     }
