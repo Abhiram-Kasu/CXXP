@@ -15345,6 +15345,7 @@ BinaryOperatorKind Sema::ConvertTokenKindToBinaryOpcode(tok::TokenKind Kind) {
   case tok::caretequal:           Opc = BO_XorAssign; break;
   case tok::pipeequal:            Opc = BO_OrAssign; break;
   case tok::comma:                Opc = BO_Comma; break;
+  case tok::range:                Opc = BO_Range; break;
   }
   return Opc;
 }
@@ -16190,6 +16191,20 @@ ExprResult Sema::BuildBinOp(Scope *S, SourceLocation OpLoc,
     }
   }
 
+  if (Opc == BO_Range) {
+    QualType LHSTy = LHSExpr->getType();
+    QualType RHSTy = RHSExpr->getType();
+    if (!LHSTy->isIntegralType(Context) || !RHSTy->isIntegralType(Context)) {
+      Diag(OpLoc, diag::err_typecheck_invalid_operands) << LHSTy << RHSTy;
+      return ExprError();
+    }
+    QualType ResultTy = Context.getCommonSugaredType(LHSTy, RHSTy);
+    if (ResultTy.isNull())
+      ResultTy = Context.IntTy;
+    return BinaryOperator::Create(Context, LHSExpr, RHSExpr, BO_Range,
+                                  ResultTy, VK_PRValue, OK_Ordinary,
+                                  OpLoc, CurFPFeatureOverrides());
+  }
   if (getLangOpts().CPlusPlus) {
     bool CanOverloadBinOp =
         !getLangOpts().HLSL ||

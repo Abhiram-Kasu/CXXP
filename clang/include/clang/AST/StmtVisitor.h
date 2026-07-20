@@ -82,7 +82,10 @@ public:
       case BO_AndAssign: DISPATCH(BinAndAssign, CompoundAssignOperator);
       case BO_OrAssign:  DISPATCH(BinOrAssign,  CompoundAssignOperator);
       case BO_XorAssign: DISPATCH(BinXorAssign, CompoundAssignOperator);
+      case BO_Range:
       case BO_Comma:     DISPATCH(BinComma,     BinaryOperator);
+        //TODO Later problem
+      // case BO_Range:     DISPATCH(BinComma,     BinaryOperator);
       }
     } else if (PTR(UnaryOperator) UnOp = dyn_cast<UnaryOperator>(S)) {
       switch (UnOp->getOpcode()) {

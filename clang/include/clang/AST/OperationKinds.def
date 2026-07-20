@@ -428,6 +428,7 @@ BINARY_OPERATION(XorAssign, "^=")
 BINARY_OPERATION(OrAssign, "|=")
 // [C99 6.5.17] Comma operator.
 BINARY_OPERATION(Comma, ",")
+BINARY_OPERATION(Range, "..")
 
 
 //===- Unary Operations ---------------------------------------------------===//

@@ -326,6 +326,17 @@ ExprResult Parser::ParseRHSOfBinaryExpression(ExprResult LHS,
     Token OpToken = Tok;
     ConsumeToken();
 
+    // if (OpToken.is(tok::range)) {
+    //   ExprResult rhs = ParseExpression();
+    //   if (rhs.isInvalid())
+    //     return ExprError();
+    //
+    //   LHS = Actions.ActOnBinOp(getCurScope(), OpToken.getLocation(), OpToken.getKind(), LHS.get(), rhs.get());
+    //   if (LHS.isInvalid())
+    //     return ExprError();
+    //   continue;
+    // }
+
     // The reflection operator is not valid here (i.e., in the place of the
     // operator token in a binary expression), so if reflection and blocks are
     // enabled, we split caretcaret into two carets: the first being the binary

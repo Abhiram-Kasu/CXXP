@@ -997,7 +997,7 @@ NumericLiteralParser::NumericLiteralParser(StringRef TokSpelling,
   // 'pp-number' regex. This is required to support vector swizzles on numeric
   // constants (i.e. 1.xx or 1.5f.rrr).
   if (isPreprocessingNumberBody(*ThisTokEnd) &&
-      !(LangOpts.HLSL && *ThisTokEnd == '.')) {
+      !(LangOpts.HLSL && *ThisTokEnd == '.') && *ThisTokEnd != '.') {
     Diags.Report(TokLoc, diag::err_lexing_numeric);
     hadError = true;
     return;
@@ -1295,7 +1295,7 @@ void NumericLiteralParser::ParseDecimalOrOctalCommon(SourceLocation TokLoc){
     return;
   }
 
-  if (*s == '.') {
+  if (*s == '.' && s[1] != '.') {
     checkSeparator(TokLoc, s, CSK_AfterDigits);
     s++;
     radix = 10;
