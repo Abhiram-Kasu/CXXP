@@ -1867,6 +1867,10 @@ ASTStmtReader::VisitCXXStdInitializerListExpr(CXXStdInitializerListExpr *E) {
   E->SubExpr = Record.readSubExpr();
 }
 
+void ASTStmtReader::VisitCXXRangeExpr(CXXRangeExpr *) {
+  llvm_unreachable("Range Expr shouldent be read by ASTStmtReader");
+}
+
 void ASTStmtReader::VisitCXXNamedCastExpr(CXXNamedCastExpr *E) {
   VisitExplicitCastExpr(E);
   SourceRange R = readSourceRange();

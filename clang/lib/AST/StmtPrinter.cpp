@@ -2571,6 +2571,12 @@ void StmtPrinter::VisitCXXInheritedCtorInitExpr(CXXInheritedCtorInitExpr *E) {
   OS << "<forwarded>";
 }
 
+void StmtPrinter::VisitCXXRangeExpr(CXXRangeExpr *Node) {
+  PrintExpr(Node->getBeginExpr());
+  OS << "..";
+  PrintExpr(Node->getEndExpr());
+}
+
 void StmtPrinter::VisitCXXStdInitializerListExpr(CXXStdInitializerListExpr *E) {
   PrintExpr(E->getSubExpr());
 }

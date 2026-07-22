@@ -141,6 +141,7 @@ def CXXThrowExpr : StmtNode<Expr>;
 def CXXDefaultArgExpr : StmtNode<Expr>;
 def CXXDefaultInitExpr : StmtNode<Expr>;
 def CXXScalarValueInitExpr : StmtNode<Expr>;
+def CXXRangeExpr : StmtNode<Expr>;
 def CXXStdInitializerListExpr : StmtNode<Expr>;
 def CXXNewExpr : StmtNode<Expr>;
 def CXXDeleteExpr : StmtNode<Expr>;

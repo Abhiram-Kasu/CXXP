@@ -15763,6 +15763,9 @@ ExprResult Sema::CreateBuiltinBinOp(SourceLocation OpLoc,
       OK = RHS.get()->getObjectKind();
     }
     break;
+  case BO_Range:
+    llvm_unreachable("BO_Range is intercepted in Sema::BuildBinOp");
+    break;
   }
   if (ResultTy.isNull() || LHS.isInvalid() || RHS.isInvalid())
     return ExprError();
@@ -16088,12 +16091,102 @@ static ExprResult BuildOverloadedBinOp(Sema &S, Scope *Sc, SourceLocation OpLoc,
   // binary operation.
   return S.CreateOverloadedBinOp(OpLoc, Opc, Functions, LHS, RHS);
 }
+ClassTemplateDecl *Sema::LookupStdRangesIotaView(SourceLocation Loc) {
+  if (StdRangesIotaView)
+    return StdRangesIotaView;
+
+  NamespaceDecl *Std = getStdNamespace();
+  if (!Std) {
+    Diag(Loc, diag::err_implied_std_ranges_iota_view_not_found);
+    return nullptr;
+  }
+
+  LookupResult RangesNS(*this, &PP.getIdentifierTable().get("ranges"), Loc,
+                        LookupNamespaceName);
+  if (!LookupQualifiedName(RangesNS, Std) || !RangesNS.isSingleResult()) {
+    Diag(Loc, diag::err_implied_std_ranges_iota_view_not_found);
+    return nullptr;
+  }
+
+  LookupResult Result(*this, &PP.getIdentifierTable().get("iota_view"), Loc,
+                      LookupOrdinaryName);
+  if (!LookupQualifiedName(Result, RangesNS.getAsSingle<NamespaceDecl>()) ||
+      !Result.isSingleResult()) {
+    Diag(Loc, diag::err_implied_std_ranges_iota_view_not_found);
+    return nullptr;
+  }
+
+  return StdRangesIotaView = Result.getAsSingle<ClassTemplateDecl>();
+}
+
+QualType Sema::BuildStdRangesIotaView(QualType ValueTy, SourceLocation Loc) {
+  ClassTemplateDecl *Template = LookupStdRangesIotaView(Loc);
+  if (!Template)
+    return QualType();
+
+  TemplateArgumentListInfo Args(Loc, Loc);
+
+  TypeSourceInfo *ValueTSI =
+      Context.getTrivialTypeSourceInfo(ValueTy, Loc);
+
+  // std::ranges::iota_view<ValueTy, ValueTy>
+  Args.addArgument(TemplateArgumentLoc(
+      TemplateArgument(ValueTy),
+      ValueTSI));
+
+  Args.addArgument(TemplateArgumentLoc(
+      TemplateArgument(ValueTy),
+      ValueTSI));
+
+  return CheckTemplateIdType(
+      ElaboratedTypeKeyword::None,
+      TemplateName(Template),
+      Loc,
+      Args,
+      /*Scope=*/nullptr,
+      /*ForNestedNameSpecifier=*/false);
+}
+
+ExprResult Sema::BuildCXXRangeExpr(SourceLocation OpLoc, Expr *LoExpr, Expr *HiExpr) {
+  if (LoExpr->isTypeDependent() || HiExpr->isTypeDependent())
+    return CXXRangeExpr::Create(Context, Context.DependentTy, LoExpr, HiExpr,
+                                /*Semantic=*/nullptr, OpLoc);
+
+  ExprResult LoRes = LoExpr, HiRes = HiExpr;
+  QualType CommonTy = UsualArithmeticConversions(LoRes, HiRes, OpLoc, ArithConvKind::Arithmetic);
+  if (LoRes.isInvalid() || HiRes.isInvalid())
+    return ExprError();
+
+  if (!CommonTy->isIntegerType() || CommonTy->isBooleanType()) {
+    Diag(OpLoc, diag::err_range_operand_not_integral)
+        << LoExpr->getSourceRange() << HiExpr->getSourceRange();
+    return ExprError();
+  }
+
+  QualType IotaViewTy = BuildStdRangesIotaView(CommonTy, OpLoc);
+  if (IotaViewTy.isNull())
+    return ExprError();
+
+  TypeSourceInfo *TSI = Context.getTrivialTypeSourceInfo(IotaViewTy, OpLoc);
+  Expr *RangeArgs[] = {LoRes.get(), HiRes.get()};
+  MultiExprArg Args(RangeArgs);
+  ExprResult Constructed = BuildCXXTypeConstructExpr(
+      TSI, OpLoc, Args, OpLoc, /*ListInitialization=*/false);
+  if (Constructed.isInvalid())
+    return ExprError();
+
+  return CXXRangeExpr::Create(Context, IotaViewTy, LoRes.get(), HiRes.get(),
+                              Constructed.get(), OpLoc);
+}
 
 ExprResult Sema::BuildBinOp(Scope *S, SourceLocation OpLoc,
                             BinaryOperatorKind Opc, Expr *LHSExpr,
                             Expr *RHSExpr, bool ForFoldExpression) {
   if (!LHSExpr || !RHSExpr)
     return ExprError();
+
+  if (Opc == BO_Range)
+    return BuildCXXRangeExpr(OpLoc, LHSExpr, RHSExpr);
 
   // We want to end up calling one of SemaPseudoObject::checkAssignment
   // (if the LHS is a pseudo-object), BuildOverloadedBinOp (if

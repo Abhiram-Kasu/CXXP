@@ -1864,6 +1864,10 @@ void ASTStmtWriter::VisitCXXStdInitializerListExpr(CXXStdInitializerListExpr *E)
   Code = serialization::EXPR_CXX_STD_INITIALIZER_LIST;
 }
 
+void ASTStmtWriter::VisitCXXRangeExpr(CXXRangeExpr *) {
+  llvm_unreachable("Range Expr shouldent be serialized");
+}
+
 void ASTStmtWriter::VisitCXXNamedCastExpr(CXXNamedCastExpr *E) {
   VisitExplicitCastExpr(E);
   Record.AddSourceRange(SourceRange(E->getOperatorLoc(), E->getRParenLoc()));

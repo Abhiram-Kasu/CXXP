@@ -799,6 +799,58 @@ public:
   }
 };
 
+class CXXRangeExpr final : public Expr {
+  enum { LoExpr, HiExpr, SemanticExpr, NumSubExprs };
+  Stmt *SubExprs[NumSubExprs];
+  SourceLocation OpLoc;
+
+  CXXRangeExpr(QualType Ty, Expr *Lo, Expr *Hi, Expr *Semantic,
+              SourceLocation OpLoc)
+      : Expr(CXXRangeExprClass, Ty,
+            Semantic ? Semantic->getValueKind() : VK_PRValue,
+            Semantic ? Semantic->getObjectKind() : OK_Ordinary),
+        OpLoc(OpLoc) {
+    SubExprs[LoExpr] = Lo;
+    SubExprs[HiExpr] = Hi;
+    SubExprs[SemanticExpr] = Semantic;
+
+    auto D = Lo->getDependence() | Hi->getDependence();
+    D |= Semantic ? Semantic->getDependence() : ExprDependence::Type;
+    setDependence(D);
+  }
+
+public:
+  static CXXRangeExpr *Create(const ASTContext &C, QualType Ty, Expr *Lo,
+                              Expr *Hi, Expr *Semantic, SourceLocation OpLoc) {
+    return new (C) CXXRangeExpr(Ty, Lo, Hi, Semantic, OpLoc);
+  }
+
+  Expr *getBeginExpr() const { return cast<Expr>(SubExprs[LoExpr]); }
+  Expr *getEndExpr() const { return cast<Expr>(SubExprs[HiExpr]); }
+  Expr *getSemanticForm() const {
+    return cast_or_null<Expr>(SubExprs[SemanticExpr]);
+  }
+  SourceLocation getOperatorLoc() const { return OpLoc; }
+
+  SourceLocation getBeginLoc() const LLVM_READONLY {
+    return getBeginExpr()->getBeginLoc();
+  }
+  SourceLocation getEndLoc() const LLVM_READONLY {
+    return getEndExpr()->getEndLoc();
+  }
+
+  child_range children() {
+    return child_range(&SubExprs[0], &SubExprs[NumSubExprs]);
+  }
+  const_child_range children() const {
+    return const_child_range(&SubExprs[0], &SubExprs[NumSubExprs]);
+  }
+
+  static bool classof(const Stmt *T) {
+    return T->getStmtClass() == CXXRangeExprClass;
+  }
+};
+
 /// Implicit construction of a std::initializer_list<T> object from an
 /// array temporary within list-initialization (C++11 [dcl.init.list]p5).
 class CXXStdInitializerListExpr : public Expr {

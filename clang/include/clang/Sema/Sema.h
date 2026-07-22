@@ -7607,6 +7607,12 @@ public:
   /// Binary Operators.  'Tok' is the token for the operator.
   ExprResult ActOnBinOp(Scope *S, SourceLocation TokLoc, tok::TokenKind Kind,
                         Expr *LHSExpr, Expr *RHSExpr);
+
+  ExprResult BuildCXXRangeExpr(SourceLocation OpLoc, Expr *LoExpr, Expr *HiExpr);
+  ClassTemplateDecl *StdRangesIotaView = nullptr;
+  ClassTemplateDecl *LookupStdRangesIotaView(SourceLocation Loc);
+  QualType BuildStdRangesIotaView(QualType BoundTy, SourceLocation Loc);
+
   ExprResult BuildBinOp(Scope *S, SourceLocation OpLoc, BinaryOperatorKind Opc,
                         Expr *LHSExpr, Expr *RHSExpr,
                         bool ForFoldExpression = false);

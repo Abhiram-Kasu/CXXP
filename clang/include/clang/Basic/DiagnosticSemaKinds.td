@@ -14333,4 +14333,9 @@ def err_cuda_device_kernel_launch_not_supported
 def err_cuda_device_kernel_launch_require_rdc
     : Error<"kernel launch from __device__ or __global__ function requires "
             "relocatable device code (i.e. requires -fgpu-rdc)">;
+def err_range_operand_not_integral : Error<
+  "operands of a range expression must have integer type">;
+def err_implied_std_ranges_iota_view_not_found : Error<
+  "range expression requires 'std::ranges::iota_view' to be visible "
+  "(did you forget to '#include <ranges>'?)">;
 } // end of sema component.

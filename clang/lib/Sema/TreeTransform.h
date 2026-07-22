@@ -4381,6 +4381,7 @@ private:
   TransformOpenACCClause(ArrayRef<const OpenACCClause *> ExistingClauses,
                          OpenACCDirectiveKind DirKind,
                          const OpenACCClause *OldClause);
+  ExprResult RebuildCXXRangeExpr(SourceLocation OpLoc, Expr *Lo, Expr *Hi);
 };
 
 template <typename Derived>
@@ -16984,6 +16985,29 @@ TreeTransform<Derived>::TransformCXXParenListInitExpr(CXXParenListInitExpr *E) {
       E->getInitLoc(), E->getBeginLoc(), E->getEndLoc());
 }
 
+template <typename Derived>
+ExprResult TreeTransform<Derived>::TransformCXXRangeExpr(CXXRangeExpr *E) {
+  ExprResult Lo = getDerived().TransformExpr(E->getBeginExpr());
+  if (Lo.isInvalid())
+    return ExprError();
+
+  ExprResult Hi = getDerived().TransformExpr(E->getEndExpr());
+  if (Hi.isInvalid())
+    return ExprError();
+
+  if (!getDerived().AlwaysRebuild() &&
+      Lo.get() == E->getBeginExpr() &&
+      Hi.get() == E->getEndExpr())
+    return E;
+
+  return getDerived().RebuildCXXRangeExpr(E->getOperatorLoc(), Lo.get(), Hi.get());
+}
+
+template <typename Derived>
+ExprResult TreeTransform<Derived>::RebuildCXXRangeExpr(SourceLocation OpLoc,
+                                                       Expr *Lo, Expr *Hi) {
+  return getSema().BuildCXXRangeExpr(OpLoc, Lo, Hi);
+}
 template<typename Derived>
 ExprResult
 TreeTransform<Derived>::TransformCXXStdInitializerListExpr(

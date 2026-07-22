@@ -2108,6 +2108,10 @@ void StmtProfiler::VisitCXXNullPtrLiteralExpr(const CXXNullPtrLiteralExpr *S) {
   VisitExpr(S);
 }
 
+void StmtProfiler::VisitCXXRangeExpr(const CXXRangeExpr *S) {
+  VisitExpr(S);
+}
+
 void StmtProfiler::VisitCXXStdInitializerListExpr(
     const CXXStdInitializerListExpr *S) {
   VisitExpr(S);
