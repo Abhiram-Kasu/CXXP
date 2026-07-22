@@ -200,6 +200,7 @@ public:
   void VisitCXXTypeidExpr(CXXTypeidExpr *E) { EmitAggLoadOfLValue(E); }
   void VisitMaterializeTemporaryExpr(MaterializeTemporaryExpr *E);
   void VisitOpaqueValueExpr(OpaqueValueExpr *E);
+  void VisitCXXRangeExpr(const CXXRangeExpr *E);
 
   void VisitPseudoObjectExpr(PseudoObjectExpr *E) {
     if (E->isGLValue()) {
@@ -427,6 +428,13 @@ void AggExprEmitter::EmitCopy(QualType type, const AggValueSlot &dest,
   LValue SrcLV = CGF.MakeAddrLValue(src.getAddress(), type);
   CGF.EmitAggregateCopy(DestLV, SrcLV, type, dest.mayOverlap(),
                         dest.isVolatile() || src.isVolatile());
+}
+
+void AggExprEmitter::VisitCXXRangeExpr(const CXXRangeExpr *E) {
+  assert(E->getSemanticForm() &&
+        "CXXRangeExpr reached CodeGen without a semantic form; "
+        "should have been resolved during Sema/instantiation");
+  Visit(E->getSemanticForm());
 }
 
 /// Emit the initializer for a std::initializer_list initialized with a
