@@ -31,4 +31,16 @@ int main() {
 
 `..` syntax is sugar for `std::ranges::iota_view`
 
-WIP is getting it work with slicing, maybe will keep the iota_view for even slicing, can optimize later.
+```cpp
+
+// Slicing syntax: 
+
+auto vector = std::vector{0,1,2,3,4};
+
+auto slice = vector[0..2];
+assert(slice[0] == 0);
+assert(slice[1] == 1);
+
+```
+
+Right now this is implemented using operator[] and std::span custom overloads for just the std::vector type. Future plan would be to do an bigger AST transformation to convert `vector[0..2]` into a `std::span` directly, and maybe allow user to still define an `operator[](std::ranges::iota_view)` if they want custom behavior instead of the regular transformation that we do.

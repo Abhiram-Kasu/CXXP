@@ -221,6 +221,12 @@ public:
 
     reference       operator[](size_type n);
     const_reference operator[](size_type n) const;
+#  if _LIBCPP_STD_VER >= 20
+    template<typename _Start, typename _End>
+    std::span<value_type> operator[](std::views::iota_view<_Start, _End> range);
+    template<typename _Start, typename _End>
+    std::span<const value_type> operator[](std::views::iota_view<_Start, _End> range) const;
+#  endif
     reference       at(size_type n);
     const_reference at(size_type n) const;
 

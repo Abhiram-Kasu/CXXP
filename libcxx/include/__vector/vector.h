@@ -46,6 +46,7 @@
 #include <__ranges/concepts.h>
 #include <__ranges/container_compatible_range.h>
 #include <__ranges/from_range.h>
+#include <__ranges/iota_view.h>
 #include <__split_buffer>
 #include <__type_traits/conditional.h>
 #include <__type_traits/enable_if.h>
@@ -68,6 +69,7 @@
 #include <__utility/swap.h>
 #include <initializer_list>
 #include <limits>
+#include <span>
 #include <stdexcept>
 
 // These headers define parts of vectors definition, since they define ADL functions or class specializations.
@@ -421,6 +423,20 @@ public:
     _LIBCPP_ASSERT_VALID_ELEMENT_ACCESS(__n < size(), "vector[] index out of bounds");
     return this->__layout_.__begin_ptr()[__n];
   }
+
+#if _LIBCPP_STD_VER >= 20
+  template <class _Start, class _Bound>
+  [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX20 std::span<value_type>
+  operator[](std::ranges::iota_view<_Start, _Bound> __range) _NOEXCEPT {
+    return std::span<value_type>(this->__layout_.__begin_ptr() + *__range.begin(), __range.size());
+  }
+
+  template <class _Start, class _Bound>
+  [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX20 std::span<const value_type>
+  operator[](std::ranges::iota_view<_Start, _Bound> __range) const _NOEXCEPT {
+    return std::span<const value_type>(this->__layout_.__begin_ptr() + *__range.begin(), __range.size());
+  }
+#endif
   [[__nodiscard__]] _LIBCPP_CONSTEXPR_SINCE_CXX20 _LIBCPP_HIDE_FROM_ABI reference at(size_type __n) {
     if (__n >= size())
       this->__throw_out_of_range();
