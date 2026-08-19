@@ -82,10 +82,9 @@ public:
       case BO_AndAssign: DISPATCH(BinAndAssign, CompoundAssignOperator);
       case BO_OrAssign:  DISPATCH(BinOrAssign,  CompoundAssignOperator);
       case BO_XorAssign: DISPATCH(BinXorAssign, CompoundAssignOperator);
-      case BO_Range:
       case BO_Comma:     DISPATCH(BinComma,     BinaryOperator);
-        //TODO Later problem
-      // case BO_Range:     DISPATCH(BinComma,     BinaryOperator);
+      case BO_Range:     DISPATCH(BinRange,     BinaryOperator);
+      case BO_PipeApply: DISPATCH(BinPipeApply, BinaryOperator);
       }
     } else if (PTR(UnaryOperator) UnOp = dyn_cast<UnaryOperator>(S)) {
       switch (UnOp->getOpcode()) {
@@ -145,6 +144,8 @@ public:
 
   BINOP_FALLBACK(Assign)
   BINOP_FALLBACK(Comma)
+  BINOP_FALLBACK(PipeApply)
+  BINOP_FALLBACK(Range)
 #undef BINOP_FALLBACK
 
   // If the implementation doesn't implement compound assignment operator

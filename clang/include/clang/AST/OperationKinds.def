@@ -25,15 +25,15 @@
 /// Spelling: A string that provides a canonical spelling for the operation.
 
 #ifndef CAST_OPERATION
-#  define CAST_OPERATION(Name)
+#define CAST_OPERATION(Name)
 #endif
 
 #ifndef BINARY_OPERATION
-#  define BINARY_OPERATION(Name, Spelling)
+#define BINARY_OPERATION(Name, Spelling)
 #endif
 
 #ifndef UNARY_OPERATION
-#  define UNARY_OPERATION(Name, Spelling)
+#define UNARY_OPERATION(Name, Spelling)
 #endif
 
 //===- Cast Operations  ---------------------------------------------------===//
@@ -429,7 +429,7 @@ BINARY_OPERATION(OrAssign, "|=")
 // [C99 6.5.17] Comma operator.
 BINARY_OPERATION(Comma, ",")
 BINARY_OPERATION(Range, "..")
-
+BINARY_OPERATION(PipeApply, "|>")
 
 //===- Unary Operations ---------------------------------------------------===//
 // Note that additions to this should also update the StmtVisitor class,

@@ -4453,6 +4453,9 @@ LexStart:
         goto LexNextToken;
       Kind = tok::pipepipe;
       CurPtr = ConsumeChar(CurPtr, SizeTmp, Result);
+    } else if (Char  == '>') {
+      Kind = tok::pipe_apply;
+      CurPtr = ConsumeChar(CurPtr, SizeTmp, Result);
     } else {
       Kind = tok::pipe;
     }
