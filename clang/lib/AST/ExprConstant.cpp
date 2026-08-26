@@ -22094,6 +22094,8 @@ static ICEDiag CheckICE(const Expr* E, const ASTContext &Ctx) {
   case Expr::DependentScopeDeclRefExprClass:
   case Expr::CXXConstructExprClass:
   case Expr::CXXInheritedCtorInitExprClass:
+  case Expr::CXXPipeApplyClass:
+  case Expr::CXXRangeExprClass:
   case Expr::CXXStdInitializerListExprClass:
   case Expr::CXXBindTemporaryExprClass:
   case Expr::ExprWithCleanupsClass:
@@ -22314,6 +22316,8 @@ static ICEDiag CheckICE(const Expr* E, const ASTContext &Ctx) {
       // contain an lvalue operand.
       return ICEDiag(IK_NotICE, E->getBeginLoc());
 
+    case BO_Range:
+    case BO_PipeApply:
     case BO_Mul:
     case BO_Div:
     case BO_Rem:

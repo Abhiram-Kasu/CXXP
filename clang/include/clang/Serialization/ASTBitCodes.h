@@ -1890,6 +1890,9 @@ enum StmtCode {
   /// A UserDefinedLiteral record.
   EXPR_USER_DEFINED_LITERAL,
 
+  /// A CXXPipeApply record.
+  EXPR_CXX_PIPE_APPLY,
+
   /// A CXXStdInitializerListExpr record.
   EXPR_CXX_STD_INITIALIZER_LIST,
 

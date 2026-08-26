@@ -15331,6 +15331,7 @@ BinaryOperatorKind Sema::ConvertTokenKindToBinaryOpcode(tok::TokenKind Kind) {
   case tok::amp:                  Opc = BO_And; break;
   case tok::caret:                Opc = BO_Xor; break;
   case tok::pipe:                 Opc = BO_Or; break;
+  case tok::pipe_apply:           Opc = BO_PipeApply; break;
   case tok::ampamp:               Opc = BO_LAnd; break;
   case tok::pipepipe:             Opc = BO_LOr; break;
   case tok::equal:                Opc = BO_Assign; break;
@@ -15766,6 +15767,9 @@ ExprResult Sema::CreateBuiltinBinOp(SourceLocation OpLoc,
   case BO_Range:
     llvm_unreachable("BO_Range is intercepted in Sema::BuildBinOp");
     break;
+  case BO_PipeApply:
+    llvm_unreachable("BO_PipeApply is intercepted in Sema::BuildBinOp");
+    break;
   }
   if (ResultTy.isNull() || LHS.isInvalid() || RHS.isInvalid())
     return ExprError();
@@ -16179,6 +16183,19 @@ ExprResult Sema::BuildCXXRangeExpr(SourceLocation OpLoc, Expr *LoExpr, Expr *HiE
                               Constructed.get(), OpLoc);
 }
 
+ExprResult Sema::BuildCXXPipeApply(SourceLocation OpLoc, Expr *LHSExpr,
+                                  Expr *RHSExpr) {
+  if (!LHSExpr || !RHSExpr)
+    return ExprError();
+
+  if (LHSExpr->isTypeDependent() || RHSExpr->isTypeDependent())
+    return CXXPipeApply::Create(Context, Context.DependentTy, LHSExpr, RHSExpr,
+                                OpLoc);
+
+  MultiExprArg Args(&LHSExpr, 1);
+  return BuildCallExpr(getCurScope(), RHSExpr, OpLoc, Args, OpLoc);
+}
+
 ExprResult Sema::BuildBinOp(Scope *S, SourceLocation OpLoc,
                             BinaryOperatorKind Opc, Expr *LHSExpr,
                             Expr *RHSExpr, bool ForFoldExpression) {
@@ -16187,6 +16204,8 @@ ExprResult Sema::BuildBinOp(Scope *S, SourceLocation OpLoc,
 
   if (Opc == BO_Range)
     return BuildCXXRangeExpr(OpLoc, LHSExpr, RHSExpr);
+  if (Opc == BO_PipeApply)
+    return BuildCXXPipeApply(OpLoc, LHSExpr, RHSExpr);
 
   // We want to end up calling one of SemaPseudoObject::checkAssignment
   // (if the LHS is a pseudo-object), BuildOverloadedBinOp (if

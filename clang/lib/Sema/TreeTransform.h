@@ -4382,6 +4382,7 @@ private:
                          OpenACCDirectiveKind DirKind,
                          const OpenACCClause *OldClause);
   ExprResult RebuildCXXRangeExpr(SourceLocation OpLoc, Expr *Lo, Expr *Hi);
+  ExprResult RebuildCXXPipeApply(SourceLocation OpLoc, Expr *LHS, Expr *RHS);
 };
 
 template <typename Derived>
@@ -17004,9 +17005,34 @@ ExprResult TreeTransform<Derived>::TransformCXXRangeExpr(CXXRangeExpr *E) {
 }
 
 template <typename Derived>
+ExprResult TreeTransform<Derived>::TransformCXXPipeApply(CXXPipeApply *E) {
+  ExprResult LHS = getDerived().TransformExpr(E->getLHS());
+  if (LHS.isInvalid())
+    return ExprError();
+
+  ExprResult RHS = getDerived().TransformExpr(E->getRHS());
+  if (RHS.isInvalid())
+    return ExprError();
+
+  if (!getDerived().AlwaysRebuild() &&
+      LHS.get() == E->getLHS() &&
+      RHS.get() == E->getRHS())
+    return E;
+
+  return getDerived().RebuildCXXPipeApply(E->getOperatorLoc(), LHS.get(), RHS.get());
+}
+
+template <typename Derived>
 ExprResult TreeTransform<Derived>::RebuildCXXRangeExpr(SourceLocation OpLoc,
                                                        Expr *Lo, Expr *Hi) {
   return getSema().BuildCXXRangeExpr(OpLoc, Lo, Hi);
+}
+
+template <typename Derived>
+ExprResult TreeTransform<Derived>::RebuildCXXPipeApply(SourceLocation OpLoc,
+                                                       Expr *LHS, Expr *RHS) {
+  return CXXPipeApply::Create(getSema().Context, RHS->getType(), LHS, RHS,
+                              OpLoc);
 }
 template<typename Derived>
 ExprResult

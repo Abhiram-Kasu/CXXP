@@ -2577,6 +2577,12 @@ void StmtPrinter::VisitCXXRangeExpr(CXXRangeExpr *Node) {
   PrintExpr(Node->getEndExpr());
 }
 
+void StmtPrinter::VisitCXXPipeApply(CXXPipeApply *Node) {
+  PrintExpr(Node->getLHS());
+  OS << " |> ";
+  PrintExpr(Node->getRHS());
+}
+
 void StmtPrinter::VisitCXXStdInitializerListExpr(CXXStdInitializerListExpr *E) {
   PrintExpr(E->getSubExpr());
 }

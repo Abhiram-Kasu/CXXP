@@ -54,6 +54,7 @@ prec::Level getBinOpPrecedence(tok::TokenKind Kind, bool GreaterThanIsOperator,
   case tok::pipepipe:             return prec::LogicalOr;
   case tok::ampamp:               return prec::LogicalAnd;
   case tok::pipe:                 return prec::InclusiveOr;
+  case tok::pipe_apply:           return prec::LogicalOr;
   // this is for the case when ^^ appears where a binary operator is needed,
   // and the first ^ is the actual binary operator,
   // and the second is for a block.

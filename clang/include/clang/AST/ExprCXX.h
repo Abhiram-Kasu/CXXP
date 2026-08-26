@@ -799,6 +799,47 @@ public:
   }
 };
 
+class CXXPipeApply final : public Expr {
+  enum { LHS = 0, RHS = 1 };
+  Stmt *Stmts[2];
+  SourceLocation OpLoc;
+
+  CXXPipeApply(QualType Ty, Expr *LHS, Expr *RHS, SourceLocation OpLoc)
+      : Expr(CXXPipeApplyClass, Ty, RHS->getValueKind(), RHS->getObjectKind()),
+        OpLoc(OpLoc) {
+    Stmts[CXXPipeApply::LHS] = LHS;
+    Stmts[CXXPipeApply::RHS] = RHS;
+    setDependence(LHS->getDependence() | RHS->getDependence());
+  }
+
+public:
+  friend class ASTStmtReader;
+
+  static CXXPipeApply *Create(const ASTContext &C, QualType Ty, Expr *LHS,
+                              Expr *RHS, SourceLocation OpLoc) {
+    return new (C) CXXPipeApply(Ty, LHS, RHS, OpLoc);
+  }
+
+  Expr *getLHS() const LLVM_READONLY { return cast<Expr>(Stmts[LHS]); }
+  Expr *getRHS() const LLVM_READONLY { return cast<Expr>(Stmts[RHS]); }
+  SourceLocation getOperatorLoc() const { return OpLoc; }
+
+  child_range children() { return child_range(&Stmts[LHS], &Stmts[RHS] + 1); }
+  const_child_range children() const {
+    return const_child_range(&Stmts[LHS], &Stmts[RHS] + 1);
+  }
+
+  static bool classof(const Stmt *T) {
+    return T->getStmtClass() == CXXPipeApplyClass;
+  }
+  SourceLocation getBeginLoc() const LLVM_READONLY {
+    return getLHS()->getBeginLoc();
+  }
+  SourceLocation getEndLoc() const LLVM_READONLY {
+    return getRHS()->getEndLoc();
+  }
+};
+
 class CXXRangeExpr final : public Expr {
   enum { LoExpr, HiExpr, SemanticExpr, NumSubExprs };
   Stmt *SubExprs[NumSubExprs];

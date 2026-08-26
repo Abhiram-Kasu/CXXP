@@ -3720,6 +3720,8 @@ bool Expr::HasSideEffects(const ASTContext &Ctx,
   case FunctionParmPackExprClass:
   case RecoveryExprClass:
   case CXXFoldExprClass:
+  case CXXPipeApplyClass:
+  case CXXRangeExprClass:
     // Make a conservative assumption for dependent nodes.
     return IncludePossibleEffects;
 

@@ -1871,6 +1871,13 @@ void ASTStmtReader::VisitCXXRangeExpr(CXXRangeExpr *) {
   llvm_unreachable("Range Expr shouldent be read by ASTStmtReader");
 }
 
+void ASTStmtReader::VisitCXXPipeApply(CXXPipeApply *E) {
+  VisitExpr(E);
+  E->Stmts[CXXPipeApply::LHS] = Record.readSubExpr();
+  E->Stmts[CXXPipeApply::RHS] = Record.readSubExpr();
+  E->OpLoc = readSourceLocation();
+}
+
 void ASTStmtReader::VisitCXXNamedCastExpr(CXXNamedCastExpr *E) {
   VisitExplicitCastExpr(E);
   SourceRange R = readSourceRange();

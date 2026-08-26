@@ -2112,6 +2112,10 @@ void StmtProfiler::VisitCXXRangeExpr(const CXXRangeExpr *S) {
   VisitExpr(S);
 }
 
+void StmtProfiler::VisitCXXPipeApply(const CXXPipeApply *S) {
+  VisitExpr(S);
+}
+
 void StmtProfiler::VisitCXXStdInitializerListExpr(
     const CXXStdInitializerListExpr *S) {
   VisitExpr(S);

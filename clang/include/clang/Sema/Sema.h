@@ -7609,6 +7609,8 @@ public:
                         Expr *LHSExpr, Expr *RHSExpr);
 
   ExprResult BuildCXXRangeExpr(SourceLocation OpLoc, Expr *LoExpr, Expr *HiExpr);
+  ExprResult BuildCXXPipeApply(SourceLocation OpLoc, Expr *LHSExpr,
+                              Expr *RHSExpr);
   ClassTemplateDecl *StdRangesIotaView = nullptr;
   ClassTemplateDecl *LookupStdRangesIotaView(SourceLocation Loc);
   QualType BuildStdRangesIotaView(QualType BoundTy, SourceLocation Loc);

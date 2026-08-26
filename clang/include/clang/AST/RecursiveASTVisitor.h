@@ -2964,6 +2964,12 @@ DEF_TRAVERSE_STMT(ExprWithCleanups, {})
 DEF_TRAVERSE_STMT(CXXInheritedCtorInitExpr, {})
 DEF_TRAVERSE_STMT(CXXNullPtrLiteralExpr, {})
 DEF_TRAVERSE_STMT(CXXStdInitializerListExpr, {})
+DEF_TRAVERSE_STMT(CXXPipeApply, {
+  // TRY_TO(WalkUpFromCXXPipeApplyExpr(S));
+  TRY_TO(TraverseStmt(S->getLHS()));
+  TRY_TO(TraverseStmt(S->getRHS()));
+  ShouldVisitChildren = false;
+})
 DEF_TRAVERSE_STMT(CXXRangeExpr, {
   if (!getDerived().shouldVisitImplicitCode()) {
     TRY_TO(TraverseStmt(S->getBeginExpr()));
